@@ -1,54 +1,42 @@
---[[ 
-    Adopt Me Trade GUI (VISUAL ONLY)
-    ⚠ This script does NOT send trades, accept trades, or modify pets.
-    ✔ Client-sided UI only
-    ✔ Safe for GitHub
-
-    MADE BY DRXSCRIPTS
---]]
-
 local Players = game:GetService("Players")
 local LocalPlayer = Players.LocalPlayer
 
 -- GUI
 local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "AdoptMeTradeVisual"
+ScreenGui.Name = "TradeUI"
 ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 ScreenGui.ResetOnSpawn = false
 
 -- Toggle Button
 local Toggle = Instance.new("TextButton")
-Toggle.Size = UDim2.new(0,140,0,40)
+Toggle.Size = UDim2.new(0,150,0,40)
 Toggle.Position = UDim2.new(0,20,0.5,-20)
-Toggle.Text = "OPEN TRADE UI"
+Toggle.Text = "OPEN TRADE"
 Toggle.BackgroundColor3 = Color3.fromRGB(70,140,255)
 Toggle.TextColor3 = Color3.new(1,1,1)
 Toggle.Font = Enum.Font.GothamBold
 Toggle.TextSize = 14
 Toggle.Parent = ScreenGui
 Toggle.BorderSizePixel = 0
-Toggle.AutoButtonColor = true
 
 -- Main Frame
 local Main = Instance.new("Frame")
-Main.Size = UDim2.new(0,280,0,470)
-Main.Position = UDim2.new(0.5,-140,0.5,-235)
-Main.BackgroundColor3 = Color3.fromRGB(28,28,28)
+Main.Size = UDim2.new(0,280,0,480)
+Main.Position = UDim2.new(0.5,-140,0.5,-240)
+Main.BackgroundColor3 = Color3.fromRGB(25,25,25)
 Main.Visible = false
 Main.Parent = ScreenGui
 Main.Active = true
 Main.Draggable = true
 Main.BorderSizePixel = 0
 
--- Rounded corners
-local corner = Instance.new("UICorner", Main)
-corner.CornerRadius = UDim.new(0,16)
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0,16)
 
 -- Title
 local Title = Instance.new("TextLabel")
 Title.Size = UDim2.new(1,0,0,45)
-Title.Text = "START TRADE"
-Title.BackgroundColor3 = Color3.fromRGB(90,190,120)
+Title.Text = "START TRADE (5)"
+Title.BackgroundColor3 = Color3.fromRGB(85,190,120)
 Title.TextColor3 = Color3.new(1,1,1)
 Title.Font = Enum.Font.GothamBold
 Title.TextSize = 18
@@ -70,25 +58,25 @@ slotLayout.Padding = UDim.new(0,6)
 local Slots = {}
 
 for i = 1,5 do
-    local slot = Instance.new("TextLabel")
-    slot.Size = UDim2.new(0,48,0,48)
-    slot.Text = i
-    slot.BackgroundColor3 = Color3.fromRGB(60,60,60)
-    slot.TextColor3 = Color3.new(1,1,1)
-    slot.Font = Enum.Font.GothamBold
-    slot.TextSize = 16
-    slot.Parent = SlotFrame
-    Instance.new("UICorner", slot).CornerRadius = UDim.new(0,12)
-    table.insert(Slots, slot)
+    local s = Instance.new("TextLabel")
+    s.Size = UDim2.new(0,48,0,48)
+    s.Text = i
+    s.BackgroundColor3 = Color3.fromRGB(60,60,60)
+    s.TextColor3 = Color3.new(1,1,1)
+    s.Font = Enum.Font.GothamBold
+    s.TextSize = 16
+    s.Parent = SlotFrame
+    Instance.new("UICorner", s).CornerRadius = UDim.new(0,12)
+    table.insert(Slots, s)
 end
 
 -- Buttons
-local function makeBtn(text,color,y)
+local function makeBtn(txt,col,y)
     local b = Instance.new("TextButton")
     b.Size = UDim2.new(1,-20,0,38)
     b.Position = UDim2.new(0,10,0,y)
-    b.Text = text
-    b.BackgroundColor3 = color
+    b.Text = txt
+    b.BackgroundColor3 = col
     b.TextColor3 = Color3.new(1,1,1)
     b.Font = Enum.Font.GothamBold
     b.TextSize = 15
@@ -98,9 +86,9 @@ local function makeBtn(text,color,y)
     return b
 end
 
-local AddPet = makeBtn("ADD PET (VISUAL)", Color3.fromRGB(240,150,60), 125)
+local AddPet = makeBtn("ADD PET", Color3.fromRGB(240,150,60), 125)
 local RemovePet = makeBtn("REMOVE PET", Color3.fromRGB(210,70,70), 170)
-local TradeBtn = makeBtn("SEND TRADE REQUEST", Color3.fromRGB(80,150,255), 215)
+local TradeBtn = makeBtn("SEND TRADE REQUEST", Color3.fromRGB(90,150,255), 215)
 
 -- Player Label
 local PlayerLabel = Instance.new("TextLabel")
@@ -117,7 +105,7 @@ Instance.new("UICorner", PlayerLabel)
 
 -- Player List
 local List = Instance.new("ScrollingFrame")
-List.Size = UDim2.new(1,-20,0,120)
+List.Size = UDim2.new(1,-20,0,130)
 List.Position = UDim2.new(0,10,0,300)
 List.CanvasSize = UDim2.new(0,0,0,0)
 List.ScrollBarImageTransparency = 0.2
@@ -163,10 +151,10 @@ Players.PlayerAdded:Connect(refreshPlayers)
 Players.PlayerRemoving:Connect(refreshPlayers)
 refreshPlayers()
 
--- Visual Pet Detection (safe)
+-- Slot Logic
 AddPet.MouseButton1Click:Connect(function()
-    for _,slot in pairs(Slots) do
-        if slot.Text == tostring(table.find(Slots, slot)) then
+    for i,slot in ipairs(Slots) do
+        if slot.Text == tostring(i) then
             slot.Text = "PET"
             slot.BackgroundColor3 = Color3.fromRGB(100,180,120)
             break
@@ -175,7 +163,7 @@ AddPet.MouseButton1Click:Connect(function()
 end)
 
 RemovePet.MouseButton1Click:Connect(function()
-    for i = 5,1,-1 do
+    for i = #Slots,1,-1 do
         if Slots[i].Text == "PET" then
             Slots[i].Text = tostring(i)
             Slots[i].BackgroundColor3 = Color3.fromRGB(60,60,60)
@@ -184,13 +172,10 @@ RemovePet.MouseButton1Click:Connect(function()
     end
 end)
 
-TradeBtn.MouseButton1Click:Connect(function()
-end)
-
 -- Toggle
 Toggle.MouseButton1Click:Connect(function()
     Main.Visible = not Main.Visible
-    Toggle.Text = Main.Visible and "CLOSE TRADE UI" or "OPEN TRADE UI"
+    Toggle.Text = Main.Visible and "CLOSE TRADE" or "OPEN TRADE"
 end)
 
 -- Signature
